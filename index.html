@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Bizim Hikayemiz | Achraf &amp; Rihab ✨</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,700;1,700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg-deep: #060812;
+    --bg-card: rgba(16, 20, 38, 0.86);
+    --gold: #e6c27a;
+    --gold-soft: rgba(230, 194, 122, 0.42);
+    --rose: #ff7597;
+    --text-main: #f8f5f0;
+    --text-muted: #c2c9e0;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background-color: var(--bg-deep);
+    color: var(--text-main);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    overflow: hidden;
+  }
+
+  #starfield {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* Üst Kontrol Çubuğu */
+  .top-controls {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    right: 16px;
+    z-index: 40;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+  }
+
+  .ctrl-btn {
+    pointer-events: auto;
+    background: rgba(16, 20, 38, 0.9);
+    border: 1.5px solid var(--gold-soft);
+    color: var(--gold);
+    padding: 9px 16px;
+    border-radius: 50px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    transition: transform 0.2s ease;
+  }
+
+  .ctrl-btn:active { transform: scale(0.94); }
+
+  .progress-dots {
+    display: flex;
+    gap: 6px;
+    background: rgba(16, 20, 38, 0.85);
+    padding: 8px 12px;
+    border-radius: 50px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .p-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+    transition: all 0.35s ease;
+  }
+
+  .p-dot.active {
+    background: var(--gold);
+    width: 20px;
+    border-radius: 8px;
+  }
+
+  /* Tam Ekran Kaydırma Alanı */
+  .story-scroller {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    height: 100%;
+    overflow-y: scroll;
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+  }
+
+  .story-scroller::-webkit-scrollbar { display: none; }
+
+  .slide {
+    width: 100%;
+    height: 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 68px 18px 40px;
+    text-align: center;
+    position: relative;
+  }
+
+  .glass-panel {
+    width: 94%;
+    max-width: 460px;
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    border: 1.5px solid var(--gold-soft);
+    border-radius: 32px;
+    padding: 32px 24px;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75), inset 0 0 28px rgba(230, 194, 122, 0.06);
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .slide.in-view .glass-panel {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .date-ribbon {
+    font-family: 'Cormorant Garamond', serif;
+    letter-spacing: 3px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gold);
+    border: 1px solid var(--gold-soft);
+    padding: 6px 20px;
+    border-radius: 50px;
+    display: inline-block;
+    margin-bottom: 16px;
+    background: rgba(230, 194, 122, 0.1);
+  }
+
+  .couple-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 38px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 12px;
+    text-shadow: 0 0 24px rgba(230, 194, 122, 0.4);
+  }
+
+  .poetic-text {
+    font-size: 15.5px;
+    line-height: 1.75;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+  }
+
+  /* Başlat Butonu */
+  .start-orb {
+    width: 124px;
+    height: 124px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(230, 194, 122, 0.28) 0%, rgba(16, 20, 38, 0.95) 75%);
+    border: 2px solid var(--gold);
+    color: var(--gold);
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    margin: 14px auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 0 rgba(230, 194, 122, 0.5);
+    animation: pulseOrb 2.2s infinite;
+  }
+
+  @keyframes pulseOrb {
+    0% { box-shadow: 0 0 0 0 rgba(230, 194, 122, 0.48); }
+    70% { box-shadow: 0 0 0 20px rgba(230, 194, 122, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(230, 194, 122, 0); }
+  }
+
+  .intro-sequence {
+    min-height: 84px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1.5;
+    padding: 0 10px;
+    transition: opacity 0.6s ease;
+  }
+
+  /* Canlı Sayaç ve Yörünge */
+  .orbit-system {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    margin: 6px auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sun-core {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff6d6 15%, #f5b041 65%, #d35400 100%);
+    box-shadow: 0 0 30px #f5b041;
+  }
+
+  .orbit-ring {
+    position: absolute;
+    inset: 8px;
+    border: 1.5px dashed rgba(230, 194, 122, 0.38);
+    border-radius: 50%;
+    animation: spinOrbit 12s linear infinite;
+  }
+
+  .earth-dot {
+    position: absolute;
+    top: -7px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #5dade2;
+    box-shadow: 0 0 12px #5dade2;
+  }
+
+  @keyframes spinOrbit {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .counter-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 16px 0;
+  }
+
+  .time-unit {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(230, 194, 122, 0.28);
+    border-radius: 16px;
+    padding: 12px 4px;
+  }
+
+  .time-num {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--gold);
+    display: block;
+  }
+
+  .time-lbl {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    display: block;
+  }
+
+  /* Müzik Çalar */
+  .vinyl-disc {
+    width: 126px;
+    height: 126px;
+    border-radius: 50%;
+    margin: 8px auto 16px;
+    background: radial-gradient(circle, #1c2237 22%, #090b14 24%, #181d30 45%, #090b14 47%, #1c2237 70%, #060812 100%);
+    border: 3px solid var(--gold-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65);
+  }
+
+  .vinyl-disc.spinning {
+    animation: spinOrbit 6s linear infinite;
+  }
+
+  .vinyl-label {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--rose));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .player-bar {
+    width: 100%;
+    height: 7px;
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 14px 0 8px;
+    cursor: pointer;
+  }
+
+  .player-progress {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--gold), var(--rose));
+    transition: width 0.2s linear;
+  }
+
+  .time-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+  }
+
+  .play-circle-btn {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: none;
+    background: linear-gradient(135deg, var(--gold), #f3d58d);
+    color: #060812;
+    font-size: 22px;
+    cursor: pointer;
+    box-shadow: 0 6px 22px rgba(230, 194, 122, 0.45);
+  }
+
+  /* Mevsim ve Ay Evresi */
+  .astro-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 10px;
+  }
+
+  .astro-item {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(230, 194, 122, 0.28);
+    border-radius: 20px;
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    text-align: left;
+  }
+
+  .moon-visual {
+    width: 58px;
+    height: 58px;
+    min-width: 58px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 38%, #fffdf7 0%, #e5dec9 65%, #9e9682 100%);
+    box-shadow: 0 0 24px rgba(255, 253, 247, 0.48), inset -6px -4px 10px rgba(0, 0, 0, 0.35);
+  }
+
+  /* Fotoğraf Çerçeveleri */
+  .memory-frame {
+    width: 100%;
+    height: 275px;
+    border-radius: 22px;
+    overflow: hidden;
+    border: 1.5px solid var(--gold-soft);
+    margin: 12px 0 16px;
+    position: relative;
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .memory-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .chapter-tag {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--gold);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  /* QR Kartı */
+  .qr-card {
+    background: #fffdf9;
+    color: #161a2e;
+    border-radius: 24px;
+    padding: 20px;
+    width: 240px;
+    margin: 12px auto 16px;
+    border: 2px solid var(--gold);
+    box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
+  }
+
+  .qr-card svg {
+    width: 140px;
+    height: 140px;
+    display: block;
+    margin: 10px auto;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gold);
+    opacity: 0.85;
+    animation: bounceDown 1.8s infinite;
+    pointer-events: none;
+  }
+
+  @keyframes bounceDown {
+    0%, 100% { transform: translate(-50%, 0); }
+    50% { transform: translate(-50%, 6px); }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="starfield"></canvas>
+
+<!-- GitHub Deposundaki Tam Dosya Adı -->
+<audio id="bgSong" preload="auto" loop>
+  <source src="İyi Ki Geldin Rihab (1).mp3" type="audio/mpeg">
+</audio>
+
+<div class="top-controls">
+  <button class="ctrl-btn" id="audioToggleBtn" onclick="toggleMusic()">
+    <span id="audioIcon">🔇</span> <span id="audioLabel">Şarkıyı Aç</span>
+  </button>
+
+  <div class="progress-dots">
+    <div class="p-dot active" id="dot0"></div>
+    <div class="p-dot" id="dot1"></div>
+    <div class="p-dot" id="dot2"></div>
+    <div class="p-dot" id="dot3"></div>
+    <div class="p-dot" id="dot4"></div>
+    <div class="p-dot" id="dot5"></div>
+    <div class="p-dot" id="dot6"></div>
+    <div class="p-dot" id="dot7"></div>
+  </div>
+</div>
+
+<div class="story-scroller" id="scroller">
+
+  <!-- Slayt 1: Giriş -->
+  <section class="slide in-view" data-index="0">
+    <div class="glass-panel">
+      <div class="date-ribbon">19 . 03 . 2022</div>
+      <h1 class="couple-title">Achraf &amp; Rihab</h1>
+      <p class="poetic-text" id="introLead">Yıldızların altında senin için hazırladığım küçük bir evren...</p>
+
+      <button class="start-orb" id="startBtn" onclick="beginStory()">
+        <span>BAŞLA</span>
+        <span style="font-size: 11px; opacity: 0.85; margin-top: 3px;">START ✨</span>
+      </button>
+
+      <div class="intro-sequence" id="sequenceText" style="display: none;"></div>
+    </div>
+    <div class="scroll-hint" id="hint0" style="display: none;">Devam etmek için yukarı kaydır ↑</div>
+  </section>
+
+  <!-- Slayt 2: Canlı Zaman Sayacı -->
+  <section class="slide" data-index="1">
+    <div class="glass-panel">
+      <div class="chapter-tag">BİZİM HİKAYEMİZ</div>
+      <h2 style="font-family: 'Cormorant Garamond', serif; font-size: 28px; color: #fff; margin-bottom: 6px;">Tanıştığımız İlk Andan Beri</h2>
+
+      <div class="orbit-system">
+        <div class="sun-core"></div>
+        <div class="orbit-ring"><div class="earth-dot"></div></div>
+      </div>
+
+      <div class="counter-grid">
+        <div class="time-unit"><span class="time-num" id="cntDays">0</span><span class="time-lbl">Gün</span></div>
+        <div class="time-unit"><span class="time-num" id="cntHours">0</span><span class="time-lbl">Saat</span></div>
+        <div class="time-unit"><span class="time-num" id="cntMins">0</span><span class="time-lbl">Dakika</span></div>
+        <div class="time-unit"><span class="time-num" id="cntSecs">0</span><span class="time-lbl">Saniye</span></div>
+      </div>
+
+      <p class="poetic-text" style="margin-bottom: 0;">
+        Güneşin etrafında birlikte döndük ve geçen her saniye, hayatımın en güzel tesadüfü olduğunu bana yeniden hatırlatıyor.
+      </p>
+    </div>
+    <div class="scroll-hint">Yukarı kaydır ↑</div>
+  </section>
+
+  <!-- Slayt 3: Şarkımız -->
+  <section class="slide" data-index="2">
+    <div class="glass-panel">
+      <div class="chapter-tag">ÖZEL ŞARKIMIZ</div>
+      <h2 style="font-family: 'Cormorant Garamond', serif; font-size: 28px; color: #fff;">İyi Ki Geldin Rihab</h2>
+      <p style="font-size: 13.5px; color: var(--gold); margin-bottom: 10px;">Achraf'tan Rihab'a Özel</p>
+
+      <div class="vinyl-disc" id="vinylDisc">
+        <div class="vinyl-label">🎵</div>
+      </div>
+
+      <div class="player-bar" onclick="seekAudio(event)">
+        <div class="player-progress" id="songProgress"></div>
+      </div>
+      <div class="time-row">
+        <span id="curTime">00:00</span>
+        <span id="durTime">03:00</span>
+      </div>
+
+      <button class="play-circle-btn" id="mainPlayBtn" onclick="toggleMusic()">▶</button>
+
+      <p class="poetic-text" style="margin-top: 16px; margin-bottom: 0; font-size: 14px; font-style: italic;">
+        «Sen geldin, bahar geldi ömrümün kışına...»
+      </p>
+    </div>
+    <div class="scroll-hint">Yukarı kaydır ↑</div>
+  </section>
+
+  <!-- Slayt 4: Mevsim ve Ay Evresi -->
+  <section class="slide" data-index="3">
+    <div class="glass-panel">
+      <div class="chapter-tag">BAŞLANGIÇ GECESİ • 19 MART 2022</div>
+      <h2 style="font-family: 'Cormorant Garamond', serif; font-size: 27px; color: #fff; margin-bottom: 12px;">O Gece Evren Nasıldı?</h2>
+
+      <div class="astro-cards">
+        <div class="astro-item">
+          <div style="font-size: 40px;">🌸</div>
+          <div>
+            <div style="font-weight: 800; color: var(--gold); font-size: 16px;">İlkbahar Mevsimi</div>
+            <div style="font-size: 13.5px; color: var(--text-muted); line-height: 1.6; margin-top: 3px;">
+              Hikayemiz çiçeklerin açtığı, doğanın uyandığı ve kalbime baharın geldiği o güzel günlerde başladı.
+            </div>
+          </div>
+        </div>
+
+        <div class="astro-item">
+          <div class="moon-visual"></div>
+          <div>
+            <div style="font-weight: 800; color: var(--gold); font-size: 16px;">19 Mart Gecesi Ay (%98 Dolunay)</div>
+            <div style="font-size: 13.5px; color: var(--text-muted); line-height: 1.6; margin-top: 3px;">
+              Gökyüzünde neredeyse tam bir dolunay parlıyordu; ilk mesajlarımıza ve en güzel hikayemize şahitlik ediyordu.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-hint">Yukarı kaydır ↑</div>
+  </section>
+
+  <!-- Slayt 5: Bölüm 1 -->
+  <section class="slide" data-index="4">
+    <div class="glass-panel">
+      <div class="chapter-tag">BÖLÜM 1</div>
+      <h2 style="font-family: 'Cormorant Garamond', serif; font-size: 27px; color: #fff;">Ellerimizin Kenetlendiği Yer</h2>
+      <div class="memory-frame">
+        <img src="Snapchat-153401305.jpg" alt="Anı 1">
+      </div>
+      <p class="poetic-text" style="margin-bottom: 0; font-size: 14.5px;">
+        Elini ilk tuttuğum an bütün dünya sustu ve ben kendi evimi bulduğumu hissettim.
+      </p>
+    </div>
+    <div class="scroll-hint">Yukarı kaydır ↑</div>
+  </section>
+
+  <!-- Slayt 6: Bölüm 2 -->
+  <section class="slide" data-index="5">
+    <div class="glass-panel">
+      <div class="chapter-tag">BÖLÜM 2</div>
+      <h2 style="font-family: 'Cormorant Garamond', serif; font-size: 27px; color: #fff;">Birlikte Attığımız Adımlar</h2>
+      <div class="memory-frame">
+        <img src="Snapchat-1945487051.jpg" alt="Anı 2">
+      </div>
+      <p class="poetic-text" style="margin-bottom: 0; font-size: 14.5px;">
+        Seninle yürüdüğüm her yol güzelleşiyor, yanındaki her an unutulmaz bir masal oluyor.
+      </p>
+    </div>
+    <div class="scroll-hint">Yukarı kaydır ↑</div>
+  </section>
+
+  <!-- Slayt 7: Bölüm 3 -->
+  <section class="slide" data-index="6">
+    <div class="glass-panel">
+      <div class="chapter-tag">BÖLÜM 3</div>
+      <h2 style="font-family: 'Cormorant Garamond', serif; font-size: 27px; color: #fff;">Bir Ömür Sürecek Söz</h2>
+      <div class="memory-frame">
+        <img src="Snapchat-887415837.jpg" alt="Anı 3">
+      </div>
+      <p class="poetic-text" style="margin-bottom: 0; font-size: 14.5px;">
+        Dün seni seçtim, bugün seni seçiyorum ve ömrümün her gününde yine seni seçeceğim Rihab.
+      </p>
+    </div>
+    <div class="scroll-hint">Yukarı kaydır ↑</div>
+  </section>
+
+  <!-- Slayt 8: Final ve QR Kartı -->
+  <section class="slide" data-index="7">
+    <div class="glass-panel">
+      <div class="chapter-tag">HİKAYEMİZ DEVAM EDİYOR...</div>
+      <h2 style="font-family: 'Cormorant Garamond', serif; font-size: 28px; color: #fff;">Seni Çok Seviyorum Rihab ❤️</h2>
+
+      <div class="qr-card">
+        <div style="font-size: 11.5px; font-weight: 800; color: #8c6239;">Bu hediye senin için yapıldı</div>
+        <svg viewBox="0 0 100 100" fill="#161a2e">
+          <rect x="10" y="10" width="24" height="24" fill="none" stroke="#161a2e" stroke-width="4"/>
+          <rect x="16" y="16" width="12" height="12"/>
+          <rect x="66" y="10" width="24" height="24" fill="none" stroke="#161a2e" stroke-width="4"/>
+          <rect x="72" y="16" width="12" height="12"/>
+          <rect x="10" y="66" width="24" height="24" fill="none" stroke="#161a2e" stroke-width="4"/>
+          <rect x="16" y="72" width="12" height="12"/>
+          <rect x="42" y="12" width="6" height="6"/><rect x="52" y="18" width="6" height="12"/>
+          <rect x="42" y="42" width="16" height="16" rx="3" fill="#d6336c"/>
+          <rect x="14" y="44" width="12" height="6"/><rect x="68" y="46" width="18" height="6"/>
+          <rect x="44" y="68" width="8" height="18"/><rect x="62" y="70" width="12" height="6"/>
+          <rect x="80" y="78" width="10" height="10"/>
+        </svg>
+        <div style="font-family: 'Cormorant Garamond', serif; font-size: 17px; font-weight: 700;">Achraf &amp; Rihab</div>
+        <div style="font-size: 11px; color: #666;">19 . 03 . 2022 — ∞</div>
+      </div>
+
+      <button class="ctrl-btn" style="margin: 0 auto;" onclick="restartStory()">Hikayeyi Baştan İzle ↻</button>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  /* 1. Yıldızlı Gökyüzü */
+  const canvas = document.getElementById('starfield');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+
+  function initStars() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    stars = [];
+    for (let i = 0; i < 120; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.7 + 0.4,
+        alpha: Math.random(),
+        delta: (Math.random() * 0.015 + 0.004) * (Math.random() < 0.5 ? 1 : -1)
+      });
+    }
+  }
+  window.addEventListener('resize', initStars);
+  initStars();
+
+  function renderStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const s of stars) {
+      s.alpha += s.delta;
+      if (s.alpha <= 0.15 || s.alpha >= 1) s.delta *= -1;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 248, 231, ${s.alpha})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(renderStars);
+  }
+  renderStars();
+
+  /* 2. Müzik Kontrolü */
+  const song = document.getElementById('bgSong');
+  const vinyl = document.getElementById('vinylDisc');
+  const mainPlayBtn = document.getElementById('mainPlayBtn');
+  const audioIcon = document.getElementById('audioIcon');
+  const audioLabel = document.getElementById('audioLabel');
+
+  function updateAudioUI(isPlaying) {
+    if (isPlaying) {
+      vinyl.classList.add('spinning');
+      mainPlayBtn.textContent = '❚❚';
+      audioIcon.textContent = '🎵';
+      audioLabel.textContent = 'Şarkı Çalıyor';
+    } else {
+      vinyl.classList.remove('spinning');
+      mainPlayBtn.textContent = '▶';
+      audioIcon.textContent = '🔇';
+      audioLabel.textContent = 'Şarkıyı Aç';
+    }
+  }
+
+  function toggleMusic() {
+    if (song.paused) {
+      song.play().then(() => updateAudioUI(true)).catch(() => {});
+    } else {
+      song.pause();
+      updateAudioUI(false);
+    }
+  }
+
+  song.addEventListener('timeupdate', () => {
+    if (!song.duration) return;
+    const pct = (song.currentTime / song.duration) * 100;
+    document.getElementById('songProgress').style.width = pct + '%';
+    document.getElementById('curTime').textContent = formatTime(song.currentTime);
+    document.getElementById('durTime').textContent = formatTime(song.duration);
+  });
+
+  function seekAudio(e) {
+    if (!song.duration) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const clickX = e.clientX - rect.left;
+    song.currentTime = (clickX / rect.width) * song.duration;
+  }
+
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60).toString().padStart(2, '0');
+    const s = Math.floor(sec % 60).toString().padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  /* 3. Otomatik Açılış Akışı */
+  const lines = [
+    '19 Mart 2022’de dünyam sonsuza dek değişti...',
+    'Senden gelen tek bir mesaj kalbimi aydınlattı...',
+    'Ve yıllar en güzel rüya gibi geçti...',
+    'İşte bizim hikayemiz Rihab ✨'
+  ];
+
+  function beginStory() {
+    song.play().then(() => updateAudioUI(true)).catch(() => {});
+    document.getElementById('startBtn').style.display = 'none';
+    document.getElementById('introLead').style.display = 'none';
+    const seqBox = document.getElementById('sequenceText');
+    seqBox.style.display = 'flex';
+
+    let i = 0;
+    function showNextLine() {
+      if (i >= lines.length) {
+        document.getElementById('hint0').style.display = 'block';
+        document.getElementById('scroller').scrollTo({ top: window.innerHeight, behavior: 'smooth' });
+        return;
+      }
+      seqBox.style.opacity = '0';
+      setTimeout(() => {
+        seqBox.textContent = lines[i];
+        seqBox.style.opacity = '1';
+        i++;
+        setTimeout(showNextLine, 2100);
+      }, 450);
+    }
+    showNextLine();
+  }
+
+  /* 4. Canlı Sayaç (19 Mart 2022) */
+  const startDate = new Date('2022-03-19T00:00:00');
+  function updateCounter() {
+    const now = new Date();
+    const diff = Math.max(0, now - startDate);
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+    const mins = Math.floor((diff / 1000 / 60) % 60);
+    const secs = Math.floor((diff / 1000) % 60);
+
+    document.getElementById('cntDays').textContent = days;
+    document.getElementById('cntHours').textContent = hours.toString().padStart(2, '0');
+    document.getElementById('cntMins').textContent = mins.toString().padStart(2, '0');
+    document.getElementById('cntSecs').textContent = secs.toString().padStart(2, '0');
+  }
+  setInterval(updateCounter, 1000);
+  updateCounter();
+
+  /* 5. Kaydırma ve Slayt Geçişleri */
+  const slides = document.querySelectorAll('.slide');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in-view');
+        const idx = Number(entry.target.dataset.index);
+        for (let k = 0; k < 8; k++) {
+          document.getElementById('dot' + k).classList.toggle('active', k === idx);
+        }
+      }
+    });
+  }, { threshold: 0.55 });
+
+  slides.forEach(sl => observer.observe(sl));
+
+  function restartStory() {
+    document.getElementById('scroller').scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
